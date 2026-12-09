@@ -1,5 +1,14 @@
 # 仿生石 · Simulant
 
+## 单人绝伊甸版
+
+这个 fork 基于 MnFeN 开发的仿生石，新增了「单人绝本」预设。你可以带七名模拟队友从绝伊甸 P1 一路打到 P5，体验阶段转场、BGM 和团灭重开，也能用 ACT 时间轴辅助练习。它是纯 ACT 插件，无需卫月。感谢原作者和上游贡献者。[上游项目 MnFeN/Simulant](https://github.com/MnFeN/Simulant)
+
+- 从 [单人版 Releases](https://github.com/akitokunnn/Simulant/releases) 下载 `Simulant.dll`，也可下载 ZIP 后解压。使用 64 位 ACT 和 FFXIV 解析插件，在 ACT 的插件列表加载该 DLL。如果已安装仿生石，退出 ACT 后替换旧 DLL，再启动 ACT。单人版通过这个 fork 的发布页手动更新。
+- 等待插件连接游戏，进旅馆后开启防火墙，选择绝伊甸的「单人绝本」预设，加载区域后点击「开始模拟」。
+- P5 后半段和过本演出沿用上游脚本。P1 乐园绝技分散版及雷版二、三人塔缺少回放样本，相关站位或技能数据参考 BossMod 补齐。
+- 本 fork 沿用 GPL-3.0 许可证。完整条款与第三方内容说明见 [LICENSE](LICENSE) 和 [COPYING.md](COPYING.md)。
+
 - 基于 ACT、使用游戏内原生画面的 FFXIV 本地副本模拟插件。    
 An ACT plugin for local FFXIV raid simulation using native in-game rendering.
 

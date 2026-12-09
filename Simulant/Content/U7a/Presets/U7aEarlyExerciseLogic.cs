@@ -76,17 +76,21 @@ namespace Simulant.Content.U7a.Presets
                 RefreshStatus(slot, DamageDown, 180, source, 0xA6);
         }
 
+        protected static readonly int[] TankEnmity = { 100, 85, 20, 20, 25, 25, 25, 25 };
+
         protected void SetTankTarget(SimActor boss)
         {
-            EntityManager.SetPartyEnmity(boss, 100, 85, 20, 20, 25, 25, 25, 25);
+            EntityManager.SetPartyEnmity(boss, TankEnmity);
             boss.Entity.SetNetworkTarget(Party[0].Entity);
         }
 
+        protected SimActor TopEnmity() => EntityManager.GetPartyEnmityOrder(Oracle).FirstOrDefault();
+
         protected void AttackTopEnmity(ActionId action)
         {
-            var target = EntityManager.GetPartyEnmityOrder(Oracle).FirstOrDefault();
+            var target = TopEnmity();
             if (target != null)
-                Oracle.ExecuteActionEffect(action, target, null, null, 1, 0.1f);
+                Oracle.ExecuteActionEffect(action, target, null, new[] { target }, 1, 0.1f);
         }
 
         protected AreaMechanic HitArea(string name, ActionArea area, Vector2 position, float heading, Action<MechanicResult> visual,
@@ -112,9 +116,10 @@ namespace Simulant.Content.U7a.Presets
     internal abstract partial class U7aP2ExerciseLogic : U7aEarlyExerciseLogic
     {
         private const double IcePuddleActivationDelay = 3;
-        protected const ushort LightShivaModel = 4375;
+        internal const ushort LightShivaModel = 4375;
+        private const ushort IceShivaModel = 4374;
         private const ushort LightShivaTransformation = 546;
-        private const byte LightShivaModelAttributes = 0xFC;
+        internal const byte LightShivaModelAttributes = 0xFC;
         protected static readonly int[] NearGroup = { 0, 1, 4, 5 };
         protected static readonly int[] FarGroup = { 2, 3, 6, 7 };
         protected static readonly int[] Partners = { 4, 5, 6, 7, 0, 1, 2, 3 };
@@ -125,7 +130,8 @@ namespace Simulant.Content.U7a.Presets
         protected override uint BossBaseId => 17823;
         protected override uint BossNameId => 12809;
         protected override uint BossLayoutId => 0xA55BF8;
-        protected override ushort? BossModel => 4374;
+        protected override ushort? BossModel => StartsInLightForm ? LightShivaModel : IceShivaModel;
+        protected virtual bool StartsInLightForm => false;
 
         protected U7aP2ExerciseLogic(PluginHost host, SimPresetBase preset, int helperCount)
             : base(host, preset, helperCount)
@@ -134,7 +140,7 @@ namespace Simulant.Content.U7a.Presets
 
         protected override void ConfigureBossSpawn(NetworkNpcSpawnSpec spec)
         {
-            if (BossModel == LightShivaModel)
+            if (StartsInLightForm)
             {
                 spec.ModelAttributeFlags = LightShivaModelAttributes;
                 spec.ModelState = 4;
@@ -143,9 +149,12 @@ namespace Simulant.Content.U7a.Presets
 
         protected override void OnBossSpawned()
         {
-            if (BossModel == LightShivaModel)
-                Oracle.SetStatus(StatusId.武器状态, 0, LightShivaTransformation);
+            if (StartsInLightForm)
+                SetLightShivaWeaponState(Oracle);
         }
+
+        internal static void SetLightShivaWeaponState(SimActor actor)
+            => actor.Manager.SetPersistentActorStatus(actor, (ushort)StatusId.武器状态, LightShivaTransformation);
 
         protected void AddAutos(SimTimeline timeline, params double[] times)
         {
@@ -157,7 +166,7 @@ namespace Simulant.Content.U7a.Presets
 
         protected void BeginIceBoss()
         {
-            if (BossModel != LightShivaModel)
+            if (!StartsInLightForm)
                 Oracle.ActorControl(ActorControlCategory.SetModelState, 4);
             SetTankTarget(Oracle);
         }
@@ -242,8 +251,8 @@ namespace Simulant.Content.U7a.Presets
 
         internal static Vector2 BanishOffset(int slot, bool spread)
         {
-            var direction = (int)U7aPartyPositions.EightWayDirection(slot);
-            return Direction(Math.PI + direction * Math.PI / 4) * (spread ? 9.5f : 8);
+            var direction = (8 - (int)U7aPartyPositions.EightWayDirection(slot)) % 8;
+            return Direction(Math.PI - direction * Math.PI / 4) * (spread ? 9.5f : 8);
         }
 
         protected void AddIcePuddle(int index, Vector2 position, float radius, double spawnAt, double fadeAt, double removeAt)

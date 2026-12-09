@@ -1,4 +1,4 @@
-﻿using Advanced_Combat_Tracker;
+using Advanced_Combat_Tracker;
 using Simulant.ACT;
 using Simulant.Core.Entity;
 using Simulant.Core.Zone;
@@ -621,14 +621,13 @@ namespace Simulant.Core
             _statusLabel.Text = "仿生石已启动，等待 FFXIV 解析插件绑定游戏。";
 
             _ = WatchGameProcessAsync();
-            _ = Updater.CheckAsync();
         }
 
         internal void OpenReleasePage()
         {
             try
             {
-                Process.Start(new ProcessStartInfo(PluginUpdater.ReleasesUrl)
+                Process.Start(new ProcessStartInfo("https://github.com/akitokunnn/Simulant/releases")
                 {
                     UseShellExecute = true
                 });

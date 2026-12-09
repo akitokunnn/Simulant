@@ -132,12 +132,7 @@ namespace Simulant.UI
         {
             var menu = new ContextMenuStripEx(components) { ShowImageMargin = false };
             menu.Items.Add("配置", null, btnConfiguration_Click);
-            var update = new ToolStripMenuItem("更新");
-            update.DropDownItems.Add("检查更新", null, async (_, __) => await _host.Updater.CheckAsync());
-            update.DropDownItems.Add("安装更新", null, async (_, __) => await _host.Updater.InstallAsync());
-            update.DropDownItems.Add("打开发布页面", null, (_, __) => _host.OpenReleasePage());
-
-            menu.Items.Add(update);
+            menu.Items.Add("打开单人版发布页面", null, (_, __) => _host.OpenReleasePage());
             var debug = new ToolStripMenuItem("调试功能");
             _addEntityMenuItem = new ToolStripMenuItem("添加实体")
             {

@@ -209,7 +209,7 @@ namespace Simulant.Content.U7a.Presets
 
             private void AddGazeAndIce(SimTimeline timeline)
             {
-                timeline.At(32.916, SwapArmor, "冰光形态交换及副本台词");
+                timeline.At(_fight.IsStage ? 32.952 : 32.916, SwapArmor, "冰光形态交换及副本台词");
                 timeline.At(37.73, FaceAway, "假队友背对闪光护甲");
                 timeline.At(GazeAt, ArmorEffects, "冰霜护甲和闪光护甲结算");
                 timeline.At(_fight.IsStage ? 38.203 : IceFloorAt, () =>
@@ -321,7 +321,7 @@ namespace Simulant.Content.U7a.Presets
 
             private void SwapArmor()
             {
-                // 交换形态后两人的武器状态均为常驻。
+                // R2 #64335–64342：交换形态后，武器状态随演员常驻。
                 const ushort iceTransformation = 540;
                 _reflection.ActorControl(ActorControlCategory.StanceChange, 17);
                 _reflection.ActorControl(ActorControlCategory.GainEffect, (uint)WeaponState, iceTransformation);
@@ -334,7 +334,7 @@ namespace Simulant.Content.U7a.Presets
                 shiva.ActorControl(ActorControlCategory.StanceChange, 44);
                 shiva.ActorControl(ActorControlCategory.GainEffect, (uint)WeaponState, LightShivaTransformation);
                 _reflection.SetStatus(WeaponState, 0, iceTransformation);
-                shiva.SetStatus(WeaponState, 0, LightShivaTransformation);
+                SetLightShivaWeaponState(shiva);
             }
 
             private void FaceAway()
