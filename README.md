@@ -6,7 +6,7 @@
 
 - 从 [单人版 Releases](https://github.com/akitokunnn/Simulant/releases) 下载 `Simulant.dll`，也可下载 ZIP 后解压。使用 64 位 ACT 和 FFXIV 解析插件，在 ACT 的插件列表加载该 DLL。如果已安装仿生石，退出 ACT 后替换旧 DLL，再启动 ACT。单人版通过这个 fork 的发布页手动更新。
 - 等待插件连接游戏，进旅馆后开启防火墙，选择绝伊甸的「单人绝本」预设，加载区域后点击「开始模拟」。
-- P5 后半段和过本演出沿用上游脚本。P1 乐园绝技分散版及雷版二、三人塔缺少回放样本，相关站位或技能数据参考 BossMod 补齐。
+- P5 后半段和过本演出沿用上游脚本，这段没有回放，原版已经做完整了。P1 乐园绝技在回放里每次都随到火属性，所以雷属性那一套（罪雷和雷属性二、三人塔）的范围数据是参考 BossMod 补的。
 - 本 fork 沿用 GPL-3.0 许可证。完整条款与第三方内容说明见 [LICENSE](LICENSE) 和 [COPYING.md](COPYING.md)。
 
 - 基于 ACT、使用游戏内原生画面的 FFXIV 本地副本模拟插件。    
