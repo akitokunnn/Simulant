@@ -26,7 +26,16 @@ namespace Simulant.Content.U7a.Presets
         public override Type SimLogicType => typeof(UsurperOfFrostLogic);
         public override WaymarkLayout Waymarks => U7a.Waymarks;
         public override string Description => "从四剑斩开始，连续练习钻石星尘、镜中奇遇和光之失控。";
-        public override List<SimOptionBase> Options { get; } = new List<SimOptionBase> { U7aExerciseOptions.Player() };
+        public override List<SimOptionBase> Options { get; } = new List<SimOptionBase>
+        {
+            U7aExerciseOptions.Player(),
+            // 复用单练预设的选项定义；属性名与 UsurperOfFrostLogic 一致，默认值仍为远程左、灰九。
+            OptionFrom(new P22镜中奇遇(), nameof(MirrorMirrorLogic.RedAssignment), nameof(UsurperOfFrostLogic.RedAssignment)),
+            OptionFrom(new P23光之失控(), nameof(LightRampantLogic.Strategy), nameof(UsurperOfFrostLogic.Strategy))
+        };
+
+        private static SimOptionBase OptionFrom(SimPresetBase practice, string source, string target)
+            => practice.Options.Single(option => option.PropertyName == source).WithPropertyName(target);
     }
 
     internal sealed class UsurperOfFrostLogic : U7aP2ExerciseLogic
