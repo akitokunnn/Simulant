@@ -50,10 +50,8 @@ namespace Simulant.Content.U7a.Presets
         }
 
         internal override object CaptureOptions(PluginHost host)
-        {
-            return new SoloOptions(_playerRole.GetValue(), _nextStart, _countdownSeconds.GetValue(), _continueAfterWipe.GetValue(),
+            => new SoloOptions(_playerRole.GetValue(), _nextStart, SoloStage.P5, _countdownSeconds.GetValue(), _continueAfterWipe.GetValue(),
                 SoloStrategyOptions.Capture(_strategyOptions), _generateActLogs.GetValue());
-        }
         internal override bool GenerateActLogs(PluginHost host, object snapshot) => ((SoloOptions)snapshot).GenerateActLogs;
         internal override PhaseData GetInitialPhase(object snapshot) => SoloEncounterLogic.EnvironmentFor(((SoloOptions)snapshot).Start);
         internal override IReadOnlyList<ushort?> GetInitialMapEffects(object snapshot) => GetInitialPhase(snapshot).MapEffectFlags;
@@ -105,17 +103,19 @@ namespace Simulant.Content.U7a.Presets
     {
         internal ExerciseRole Role { get; }
         internal SoloStage Start { get; }
+        internal SoloStage End { get; }
 
         internal int CountdownSeconds { get; }
         internal bool ContinueAfterWipe { get; }
         internal bool GenerateActLogs { get; }
         internal IReadOnlyDictionary<string, string> Strategies { get; }
 
-        internal SoloOptions(ExerciseRole role, SoloStage start, int countdownSeconds, bool continueAfterWipe,
+        internal SoloOptions(ExerciseRole role, SoloStage start, SoloStage end, int countdownSeconds, bool continueAfterWipe,
             IReadOnlyDictionary<string, string> strategies, bool generateActLogs)
         {
             Role = role;
             Start = start;
+            End = end;
             CountdownSeconds = countdownSeconds;
             ContinueAfterWipe = continueAfterWipe;
             GenerateActLogs = generateActLogs;
@@ -175,22 +175,21 @@ namespace Simulant.Content.U7a.Presets
                 if (scope.IsCancelled || scope != _activeStage)
                     return false;
 
-                if ((SoloStage)phase == SoloStage.P5 || (_preset is P4完整 && (SoloStage)phase == SoloStage.Crystallize))
+                var stage = (SoloStage)phase;
+                if (stage == _options.End)
                 {
                     if (!Session.TrySetResult(SimSessionResult.Cleared))
                         return false;
                     _clearAt = Scheduler.ElapsedSeconds;
                     _actLog.End();
-                    if (_preset is P4完整)
+                    if (stage == SoloStage.Crystallize)
                     {
                         Scheduler.CancelScope(scope);
-                        foreach (var actor in Party)
-                            actor.SuspendBehavior(3600);
-                        _host.LogSim("[P4 完整] 本轮机制已结束，可停止或重新开始模拟。");
+                        EntityManager.SetCombatTarget(null);
                     }
                 }
                 else
-                    BeginTransition(scope, (SoloStage)phase);
+                    BeginTransition(scope, stage);
                 return true;
             }
 

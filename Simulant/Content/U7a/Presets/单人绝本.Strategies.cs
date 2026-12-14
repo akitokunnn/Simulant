@@ -31,9 +31,6 @@ namespace Simulant.Content.U7a.Presets
         internal static IEnumerable<SimOptionBase> StageOptions(SoloStage stage, SimPresetBase preset, IReadOnlyDictionary<string, string> snapshot)
         {
             var strategies = Groups(stage).SelectMany(group => group.Options).ToDictionary(option => option.PropertyName);
-            // 完整练习只加速赋形，交接后的时间结晶仍按回放起读。
-            if (stage == SoloStage.P4 && snapshot.ContainsKey(nameof(P4FrontLogic.FastOpening)))
-                strategies.Add(nameof(P4FrontLogic.FastOpening), U7aExerciseOptions.FastOpeningOption());
             foreach (var option in strategies.Values)
             {
                 if (snapshot.TryGetValue(option.PropertyName, out var value))

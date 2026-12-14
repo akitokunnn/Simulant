@@ -13,7 +13,7 @@ namespace Simulant.Content.U7a.Presets
 
         public override int TerritoryId => 1238;
         public override string Name => "P4 完整";
-        public override string Author => "阿洛 / Akitokunnn";
+        public override string Author => "swcdy";
         public override DateTime LastUpdated => new DateTime(2026, 12, 14);
         public override PhaseData Phase => U7a.P4Opening;
         public override int Level => 100;
@@ -24,12 +24,12 @@ namespace Simulant.Content.U7a.Presets
 
         public P4完整()
         {
-            Options = new List<SimOptionBase> { _playerRole, U7aExerciseOptions.FastOpeningOption() };
+            Options = new List<SimOptionBase> { _playerRole };
             Options.AddRange(SoloStrategyOptions.EditorOptions(SoloStage.P4, SoloStage.Crystallize));
         }
 
         internal override object CaptureOptions(PluginHost host)
-            => new SoloOptions(_playerRole.GetValue(), SoloStage.P4, 0, false,
+            => new SoloOptions(_playerRole.GetValue(), SoloStage.P4, SoloStage.Crystallize, 0, false,
                 SoloStrategyOptions.Capture(Options), host.Configuration.GenerateActLogs);
     }
 }
