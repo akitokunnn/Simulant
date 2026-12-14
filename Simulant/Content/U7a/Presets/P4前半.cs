@@ -64,6 +64,8 @@ namespace Simulant.Content.U7a.Presets
 
         private P41光与暗的龙诗Plan _plan;
 
+        [SimOption(Optional = true)] internal bool FastOpening { get; set; }
+        protected override double OpeningAdvance => FastOpening ? FormCastTime - 1.0 : 0;
         protected override bool InitialBossTargetable => false;
         protected override Vector2 InitialBossPosition => Center + new Vector2(3.535f, 0);
         protected override float InitialBossHeading => (float)(Math.PI / 4);
@@ -116,7 +118,7 @@ namespace Simulant.Content.U7a.Presets
         private void AddOpening(SimTimeline timeline)
         {
             var akhRhaiPositions = new Vector2[Party.Count];
-            timeline.At(0, () => Shiva.Cast(ActionId.赋形, target: Shiva, castTime: FormCastTime, effectDelay: FormEffectDelay), "赋形读条");
+            timeline.At(0, () => Shiva.Cast(ActionId.赋形, target: Shiva, castTime: FastOpening ? 1f : FormCastTime, effectDelay: FormEffectDelay), "赋形读条");
             // R2 第三把副坦在赋形前 3.3 秒挑衅希瓦，主坦 +26.450 秒拿回，副坦随后去接巫女；R1 主坦全程拿希瓦。
             timeline.At(0, () => ProvokeShiva(1), "副坦挑衅希瓦");
             timeline.At(26.450, () => ProvokeShiva(0), "主坦挑衅回希瓦");

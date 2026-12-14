@@ -8,7 +8,6 @@ using Simulant.Simulation.Runtime;
 using Simulant.Simulation.Timeline;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace Simulant.Content.U7a.Presets
@@ -39,7 +38,8 @@ namespace Simulant.Content.U7a.Presets
         public override WaymarkLayout Waymarks => U7a.Waymarks;
         public override bool RestartOnWipe => true;
         public override string Description => "与同一支小队从 P1 开始连续挑战绝伊甸，每次尝试重新随机。";
-        private readonly SimOptionBase[] _strategyOptions = SoloStrategyOptions.EditorOptions().ToArray();
+        private readonly SimOptionBase[] _strategyOptions = SoloStrategyOptions.EditorOptions(
+            SoloStage.P1, SoloStage.P2, SoloStage.P3, SoloStage.P4, SoloStage.Crystallize, SoloStage.P5).ToArray();
 
         public override List<SimOptionBase> Options { get; }
 
@@ -51,12 +51,8 @@ namespace Simulant.Content.U7a.Presets
 
         internal override object CaptureOptions(PluginHost host)
         {
-            var strategies = _strategyOptions.Where(option => option.PropertyName != null)
-                .Select(option => (Name: option.PropertyName, Value: option.SerializeValue()))
-                .Where(option => option.Value != null)
-                .ToDictionary(option => option.Name, option => option.Value);
             return new SoloOptions(_playerRole.GetValue(), _nextStart, _countdownSeconds.GetValue(), _continueAfterWipe.GetValue(),
-                new ReadOnlyDictionary<string, string>(strategies), _generateActLogs.GetValue());
+                SoloStrategyOptions.Capture(_strategyOptions), _generateActLogs.GetValue());
         }
         internal override bool GenerateActLogs(PluginHost host, object snapshot) => ((SoloOptions)snapshot).GenerateActLogs;
         internal override PhaseData GetInitialPhase(object snapshot) => SoloEncounterLogic.EnvironmentFor(((SoloOptions)snapshot).Start);
@@ -179,12 +175,19 @@ namespace Simulant.Content.U7a.Presets
                 if (scope.IsCancelled || scope != _activeStage)
                     return false;
 
-                if ((SoloStage)phase == SoloStage.P5)
+                if ((SoloStage)phase == SoloStage.P5 || (_preset is P4完整 && (SoloStage)phase == SoloStage.Crystallize))
                 {
                     if (!Session.TrySetResult(SimSessionResult.Cleared))
                         return false;
                     _clearAt = Scheduler.ElapsedSeconds;
                     _actLog.End();
+                    if (_preset is P4完整)
+                    {
+                        Scheduler.CancelScope(scope);
+                        foreach (var actor in Party)
+                            actor.SuspendBehavior(3600);
+                        _host.LogSim("[P4 完整] 本轮机制已结束，可停止或重新开始模拟。");
+                    }
                 }
                 else
                     BeginTransition(scope, (SoloStage)phase);

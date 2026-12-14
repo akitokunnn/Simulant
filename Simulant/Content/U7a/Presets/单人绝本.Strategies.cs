@@ -1,15 +1,16 @@
 using Simulant.Simulation;
 using Simulant.Simulation.Options;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace Simulant.Content.U7a.Presets
 {
     internal static class SoloStrategyOptions
     {
-        internal static IEnumerable<SimOptionBase> EditorOptions()
+        internal static IEnumerable<SimOptionBase> EditorOptions(params SoloStage[] stages)
         {
-            foreach (var stage in new[] { SoloStage.P1, SoloStage.P2, SoloStage.P3, SoloStage.P4, SoloStage.Crystallize, SoloStage.P5 })
+            foreach (var stage in stages)
                 foreach (var group in Groups(stage))
                 {
                     yield return new LabelOption(group.Name);
@@ -18,9 +19,21 @@ namespace Simulant.Content.U7a.Presets
                 }
         }
 
+        internal static IReadOnlyDictionary<string, string> Capture(IEnumerable<SimOptionBase> options)
+        {
+            var strategies = options.Where(option => option.PropertyName != null)
+                .Select(option => (Name: option.PropertyName, Value: option.SerializeValue()))
+                .Where(option => option.Value != null)
+                .ToDictionary(option => option.Name, option => option.Value);
+            return new ReadOnlyDictionary<string, string>(strategies);
+        }
+
         internal static IEnumerable<SimOptionBase> StageOptions(SoloStage stage, SimPresetBase preset, IReadOnlyDictionary<string, string> snapshot)
         {
             var strategies = Groups(stage).SelectMany(group => group.Options).ToDictionary(option => option.PropertyName);
+            // 完整练习只加速赋形，交接后的时间结晶仍按回放起读。
+            if (stage == SoloStage.P4 && snapshot.ContainsKey(nameof(P4FrontLogic.FastOpening)))
+                strategies.Add(nameof(P4FrontLogic.FastOpening), U7aExerciseOptions.FastOpeningOption());
             foreach (var option in strategies.Values)
             {
                 if (snapshot.TryGetValue(option.PropertyName, out var value))
